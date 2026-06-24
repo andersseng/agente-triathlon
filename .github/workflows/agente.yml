@@ -1,0 +1,36 @@
+name: Agente Triathlon
+
+on:
+  schedule:
+    # 09:00 UTC = 06:00 Brasília (America/Sao_Paulo, UTC-3)
+    - cron: "0 9 * * *"
+  workflow_dispatch:  # permite rodar manualmente pelo GitHub
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run agent
+        env:
+          GARMIN_EMAIL:       ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD:    ${{ secrets.GARMIN_PASSWORD }}
+          GMAIL_EMAIL:        ${{ secrets.GMAIL_EMAIL }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TELEGRAM_TOKEN:     ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+          ANTHROPIC_API_KEY:  ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python agente.py
